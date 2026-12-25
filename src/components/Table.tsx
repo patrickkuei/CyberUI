@@ -26,7 +26,25 @@ interface TableColumnBase {
   align?: 'left' | 'center' | 'right';
   /** Fixed column width (e.g. `'120px'`, `'20%'`). Unset columns share remaining space. */
   width?: string;
+  /**
+   * How the rows are sorted by this column, exposed as `aria-sort` on its
+   * header cell. `Table` doesn't sort: sort `data` yourself, put a button in
+   * `header`, and pass the current direction here. Use `'none'` for a sortable
+   * column that isn't the active one, and leave it unset for the rest.
+   */
+  ariaSort?: 'ascending' | 'descending' | 'none' | 'other';
 }
+
+/**
+ * Attributes for one body row, as returned by `getRowProps`. Clicks and row
+ * keys go through `onRowClick`, which also makes the row keyboard-focusable.
+ */
+export type TableRowProps = Omit<
+  React.HTMLAttributes<HTMLTableRowElement>,
+  'children' | 'dangerouslySetInnerHTML' | 'onClick' | 'onKeyDown'
+> & {
+  [attribute: `data-${string}`]: string | number | boolean | undefined;
+};
 
 /**
  * Defines one column of a `Table`. Without `render`, `key` must name a
@@ -91,6 +109,19 @@ export interface TableProps<T = TableRowData> {
    * is visual + keyboard only, not announced as a button.
    */
   onRowClick?: (row: T, rowIndex: number) => void;
+  /**
+   * Extra attributes for a body row: `data-*`, `id`, `className`,
+   * `aria-current` for the selected row, a roving `tabIndex`. `className` is
+   * merged with the row's own classes, and yours win on conflict.
+   *
+   * @example
+   * getRowProps={(unit) => ({
+   *   'data-testid': `unit-${unit.id}`,
+   *   'aria-current': unit.id === selectedId || undefined,
+   *   className: unit.id === selectedId ? 'bg-surface' : undefined,
+   * })}
+   */
+  getRowProps?: (row: T, rowIndex: number) => TableRowProps;
   /** Additional CSS classes for the outer scroll container. */
   className?: string;
 }
@@ -105,7 +136,8 @@ const ALIGN_CLASSES: Record<'left' | 'center' | 'right', string> = {
  * A cyberpunk-styled, semantic data table: neon header row, hover-glow rows,
  * and an optional alternating row tint. Sorting, filtering, pagination, and
  * virtualization are intentionally out of scope — pair with `Pagination` for
- * paged data.
+ * paged data, and tell assistive tech about your own sorting and selection
+ * with a column's `ariaSort` and `getRowProps`.
  *
  * @example
  * <Table
@@ -129,6 +161,7 @@ function Table<T = TableRowData>({
   ariaLabel,
   emptyMessage = 'No data available.',
   onRowClick,
+  getRowProps,
   className = '',
 }: TableProps<T>) {
   const sizeClasses = getResponsiveClasses(size, RESPONSIVE_SIZE_MAPS.table);
@@ -161,6 +194,7 @@ function Table<T = TableRowData>({
               <th
                 key={column.key}
                 scope="col"
+                aria-sort={column.ariaSort}
                 style={column.width ? { width: column.width } : undefined}
                 className={cn(
                   'font-semibold text-secondary',
@@ -191,6 +225,7 @@ function Table<T = TableRowData>({
             data.map((row, rowIndex) => {
               const rowKey = getRowId ? getRowId(row, rowIndex) : rowIndex;
               const striped = variant === 'striped' && rowIndex % 2 === 1;
+              const { className: rowClassName, ...rowProps } = getRowProps?.(row, rowIndex) ?? {};
               return (
                 <tr
                   key={rowKey}
@@ -199,9 +234,11 @@ function Table<T = TableRowData>({
                     'hover:bg-surface hover:shadow-[inset_0_0_0_1px_var(--color-secondary)]',
                     striped && 'bg-surface/40',
                     onRowClick &&
-                      'cursor-pointer focus-visible:outline-none focus-visible:bg-surface focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent)]'
+                      'cursor-pointer focus-visible:outline-none focus-visible:bg-surface focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent)]',
+                    rowClassName
                   )}
                   tabIndex={onRowClick ? 0 : undefined}
+                  {...rowProps}
                   onClick={onRowClick ? () => onRowClick(row, rowIndex) : undefined}
                   onKeyDown={onRowClick ? (event) => handleRowKeyDown(event, row, rowIndex) : undefined}
                 >

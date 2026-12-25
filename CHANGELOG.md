@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`Table` / `getRowProps`** — extra attributes for each body row: `data-*`, `id`, `aria-current` for a selected row, a merged `className`, a roving `tabIndex`. The return type is exported as `TableRowProps`.
+- **`Table` / column `ariaSort`** — sets `aria-sort` on that column's header cell. `Table` still leaves the sorting itself to you.
+
 ## [2.8.0] - 2026-10-16
 
 ### Added

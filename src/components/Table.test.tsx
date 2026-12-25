@@ -14,6 +14,60 @@ const DATA: TableRowData[] = [
   { callsign: 'Case', status: 'Online' },
 ];
 
+describe('Table sort state and row attributes', () => {
+  it('exposes ariaSort on the header cell of that column only', () => {
+    render(<Table columns={[{ ...COLUMNS[0], ariaSort: 'descending' }, COLUMNS[1]]} data={DATA} />);
+    expect(screen.getByRole('columnheader', { name: 'Callsign' })).toHaveAttribute('aria-sort', 'descending');
+    expect(screen.getByRole('columnheader', { name: 'Status' })).not.toHaveAttribute('aria-sort');
+  });
+
+  it('puts getRowProps attributes on the matching row', () => {
+    render(
+      <Table
+        columns={COLUMNS}
+        data={DATA}
+        getRowProps={(row, index) => ({
+          'data-testid': `unit-${index}`,
+          'aria-current': row.callsign === 'Wraith' || undefined,
+        })}
+      />
+    );
+    expect(screen.getByTestId('unit-1')).toHaveTextContent('Wraith');
+    expect(screen.getByTestId('unit-1')).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByTestId('unit-0')).not.toHaveAttribute('aria-current');
+  });
+
+  it('merges the row className, letting it win over the striped tint', () => {
+    render(
+      <Table columns={COLUMNS} data={DATA} variant="striped" getRowProps={() => ({ className: 'bg-accent/20' })} />
+    );
+    const row = screen.getAllByRole('row')[2];
+    expect(row).toHaveClass('bg-accent/20', 'border-b');
+    expect(row).not.toHaveClass('bg-surface/40');
+  });
+
+  it('keeps onRowClick working and lets tabIndex be overridden for a roving tab stop', () => {
+    const onRowClick = vi.fn();
+    render(
+      <Table
+        columns={COLUMNS}
+        data={DATA}
+        onRowClick={onRowClick}
+        getRowProps={(_row, index) => ({ tabIndex: index === 0 ? 0 : -1 })}
+      />
+    );
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows.map((row) => row.tabIndex)).toEqual([0, -1, -1]);
+    fireEvent.keyDown(rows[1], { key: 'Enter' });
+    expect(onRowClick).toHaveBeenCalledWith(DATA[1], 1);
+  });
+
+  it('renders the same rows when getRowProps is not given', () => {
+    render(<Table columns={COLUMNS} data={DATA} />);
+    expect(screen.getAllByRole('row')[1].getAttributeNames()).toEqual(['class']);
+  });
+});
+
 describe('Table', () => {
   it('renders headers and row cells without crashing', () => {
     render(<Table columns={COLUMNS} data={DATA} />);
