@@ -266,7 +266,7 @@ export const TOKEN_ROWS: readonly TokenRow[] = [
       secondary: ['to-secondary/25', 'border-secondary/60'],
       surface: ['bg-surface', 'via-surface'],
       error: ['border-error/30', 'text-error'],
-      muted: ['text-muted'],
+      default: ['text-default'],
       inverse: ['text-inverse'],
     },
     fixed: ['text-white', 'bg-black/50', 'rgba(0, 255, 136'],

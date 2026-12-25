@@ -79,6 +79,13 @@ export interface BadgeProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 
    * @default 'pill'
    */
   shape?: 'pill' | 'rounded' | 'square';
+  /**
+   * Turns off a clickable badge: it ignores clicks, Enter and Space, leaves
+   * the tab order, is announced as unavailable (`aria-disabled`) and looks
+   * faded. No effect on a badge that isn't clickable.
+   * @default false
+   */
+  disabled?: boolean;
 }
 
 /**
@@ -103,6 +110,7 @@ const Badge: React.FC<BadgeProps> = ({
   onClick,
   shadow = true,
   shape = 'pill',
+  disabled = false,
   ...props
 }) => {
   const getSizeClasses = (size: ResponsiveValue<'sm' | 'md' | 'lg'>): string => {
@@ -134,6 +142,9 @@ const Badge: React.FC<BadgeProps> = ({
     if (!clickable && !onClick) {
       return 'transition-shadow';
     }
+    if (disabled) {
+      return 'cursor-not-allowed shadow-none opacity-50';
+    }
 
     const hoverVariants = {
       primary: 'hover:shadow-primary transition-shadow cursor-pointer',
@@ -156,6 +167,7 @@ const Badge: React.FC<BadgeProps> = ({
     `focus:outline-none focus-visible:ring-2 ${variant === 'secondary' ? 'focus-visible:ring-accent/50' : 'focus-visible:ring-secondary/50'}`;
 
   const interactive = clickable || !!onClick;
+  const inert = interactive && disabled;
 
   // Consumer key/blur handlers are composed with the keyboard activation
   // below rather than replaced by it (or replacing it); `role`, `tabIndex`
@@ -202,6 +214,9 @@ const Badge: React.FC<BadgeProps> = ({
     consumerOnBlur?.(event);
   };
 
+  // A disabled native button swallows its click, so ancestors don't see it either.
+  const stopClick = (event: React.MouseEvent) => event.stopPropagation();
+
   const shapeClasses = {
     pill: 'rounded-full',
     rounded: 'rounded-md',
@@ -214,12 +229,13 @@ const Badge: React.FC<BadgeProps> = ({
   // DOM is unchanged from before keyboard support was added (also pinned).
   return (
     <span
-      className={cn('inline-flex items-center', shapeClasses[shape], 'font-semibold', getSizeClasses(size), getVariantClasses(variant), shadow && 'shadow-lg', getHoverClasses(variant, interactive), interactive && getFocusClasses(variant), className)}
-      onClick={onClick}
+      className={cn('inline-flex items-center', shapeClasses[shape], 'font-semibold', getSizeClasses(size), getVariantClasses(variant), shadow && 'shadow-lg', getHoverClasses(variant, interactive), interactive && !inert && getFocusClasses(variant), className)}
+      onClick={inert ? stopClick : onClick}
+      aria-disabled={inert || undefined}
       role={interactive ? 'button' : undefined}
-      tabIndex={interactive ? 0 : undefined}
-      onKeyDown={interactive ? handleKeyDown : consumerOnKeyDown}
-      onKeyUp={interactive ? handleKeyUp : consumerOnKeyUp}
+      tabIndex={interactive && !inert ? 0 : undefined}
+      onKeyDown={interactive && !inert ? handleKeyDown : consumerOnKeyDown}
+      onKeyUp={interactive && !inert ? handleKeyUp : consumerOnKeyUp}
       onBlur={interactive ? handleBlur : consumerOnBlur}
       {...rest}
     >

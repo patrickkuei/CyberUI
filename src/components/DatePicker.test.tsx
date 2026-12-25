@@ -213,7 +213,7 @@ describe('DatePicker', () => {
     // (padding for a full week) — disambiguate to the in-month Jan 31 cell.
     const jan31 = screen
       .getAllByRole('gridcell', { name: '31' })
-      .find((el) => !el.className.includes('text-muted/30'))!;
+      .find((el) => el.className.includes('text-inverse'))!;
     fireEvent.keyDown(jan31, { key: 'PageDown' });
     expect(screen.getByText('February 2026')).toBeInTheDocument();
     expect(screen.getByRole('gridcell', { name: '28' })).toHaveFocus();
