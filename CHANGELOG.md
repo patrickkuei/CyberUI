@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`Toggle` / accessible name** — a `Toggle` with a `label` and no `id` had no accessible name, although its own example is written that way. It now generates an id when you don't pass one (#120).
+- **`Toggle` / keyboard focus** — the switch now shows a 2px ring when it has keyboard focus. The ring had a colour but no width. On `secondary` and `accent` it takes the other one's colour, so it still shows when the switch is on (#126).
+- **`Checkbox` / keyboard focus** — the box now shows the same 2px ring as `RadioGroup` when it has keyboard focus. Nothing was drawn before.
+
 ## [2.8.0] - 2026-10-16
 
 ### Added

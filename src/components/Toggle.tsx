@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import type { ResponsiveValue } from '../utils/responsive';
 import { getResponsiveClasses } from '../utils/responsive';
 import { cn } from '../utils/cn';
@@ -65,6 +65,10 @@ const Toggle: React.FC<ToggleProps> = ({
   id,
   ...props
 }) => {
+  // Without an id the visible label isn't tied to the input, which then has no name.
+  const generatedId = useId();
+  const inputId = id || generatedId;
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (disabled) return;
     if (onChange) {
@@ -86,10 +90,11 @@ const Toggle: React.FC<ToggleProps> = ({
       return 'bg-gray-600 peer-checked:bg-gray-500 opacity-50 cursor-not-allowed';
     }
 
+    // The ring takes a colour the checked track doesn't have, so it still shows when on.
     const variants = {
       primary: 'bg-gray-600 peer-checked:bg-linear-135/srgb peer-checked:from-accent peer-checked:from-10% peer-checked:to-secondary peer-checked:to-90% peer-focus:ring-primary',
-      secondary: 'bg-gray-600 peer-checked:bg-secondary peer-focus:ring-secondary',
-      accent: 'bg-gray-600 peer-checked:bg-accent peer-focus:ring-accent'
+      secondary: 'bg-gray-600 peer-checked:bg-secondary peer-focus:ring-accent',
+      accent: 'bg-gray-600 peer-checked:bg-accent peer-focus:ring-secondary'
     };
 
     return variants[variant as keyof typeof variants] || variants.primary;
@@ -103,7 +108,7 @@ const Toggle: React.FC<ToggleProps> = ({
   const sliderClasses = cn(
     getSizeClasses(size),
     getVariantClasses(variant, disabled),
-    'peer-focus:outline-none rounded-full peer',
+    'peer-focus:outline-none peer-focus-visible:ring-2 rounded-full peer',
     'peer-checked:after:translate-x-full peer-checked:after:border-white',
     'after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px]',
     'after:bg-white after:rounded-full after:transition-all motion-reduce:after:transition-none',
@@ -116,7 +121,7 @@ const Toggle: React.FC<ToggleProps> = ({
     <div className={containerClasses}>
       {label && (
         <label
-          htmlFor={id}
+          htmlFor={inputId}
           className={`text-default font-medium ${disabled ? 'text-muted opacity-50' : 'cursor-pointer'}`}
         >
           {label}
@@ -129,7 +134,7 @@ const Toggle: React.FC<ToggleProps> = ({
           checked={checked}
           onChange={handleChange}
           disabled={disabled}
-          id={id}
+          id={inputId}
           {...props}
         />
         <div className={sliderClasses}></div>
