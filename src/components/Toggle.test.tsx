@@ -41,6 +41,44 @@ describe('Toggle Component', () => {
   });
 });
 
+describe('Toggle accessible name (#120)', () => {
+  it('is named by its label when no id is passed', () => {
+    render(<Toggle label="Enable Notifications" checked={false} onChange={() => {}} />);
+    expect(screen.getByRole('checkbox', { name: 'Enable Notifications' })).toBeInTheDocument();
+  });
+
+  it('gives each toggle its own id, so two labels do not cross', () => {
+    const onFirst = vi.fn();
+    const onSecond = vi.fn();
+    render(
+      <>
+        <Toggle label="Shields" onChange={onFirst} />
+        <Toggle label="Cloak" onChange={onSecond} />
+      </>
+    );
+    fireEvent.click(screen.getByText('Cloak'));
+    expect(onSecond).toHaveBeenCalledWith(true);
+    expect(onFirst).not.toHaveBeenCalled();
+  });
+
+  it('keeps an id passed by the consumer', () => {
+    render(<Toggle id="night" label="Night Mode" />);
+    expect(screen.getByRole('checkbox', { name: 'Night Mode' })).toHaveAttribute('id', 'night');
+  });
+});
+
+describe('Toggle keyboard focus (#126)', () => {
+  it.each([
+    ['primary', 'peer-focus:ring-primary'],
+    ['secondary', 'peer-focus:ring-accent'],
+    ['accent', 'peer-focus:ring-secondary'],
+  ] as const)('draws a 2px ring on the %s track, in a colour the checked track lacks', (variant, ring) => {
+    const { container } = render(<Toggle label="Shields" variant={variant} />);
+    const track = container.querySelector('input.peer')!.nextElementSibling;
+    expect(track).toHaveClass('peer-focus-visible:ring-2', ring);
+  });
+});
+
 describe('Toggle reduced motion', () => {
   it('moves the knob without sliding under prefers-reduced-motion', () => {
     const { container } = render(<Toggle label="Stealth Mode" />);

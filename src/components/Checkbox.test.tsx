@@ -80,4 +80,11 @@ describe('Checkbox', () => {
     fireEvent.click(input);
     expect(input.checked).toBe(true);
   });
+
+  it('draws a focus ring on the box when the hidden input has keyboard focus', () => {
+    const { container } = render(<Checkbox label="Accept" />);
+    const input = container.querySelector('input')!;
+    expect(input).toHaveClass('peer');
+    expect(input.nextElementSibling).toHaveClass('peer-focus-visible:ring-2', 'peer-focus-visible:ring-secondary');
+  });
 });
