@@ -182,6 +182,7 @@ const Drawer: React.FC<DrawerProps> = memo(
       lockScroll: true,
       onOpenSettle: () => panelRef.current?.focus(),
       onClose,
+      modalPanelRef: panelRef,
     });
 
     // Runs synchronously before the browser paints. The panel/overlay `<div>`
