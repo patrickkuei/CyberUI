@@ -45,3 +45,15 @@ describe('Input', () => {
     expect(input).toHaveClass('cursor-not-allowed');
   });
 });
+
+describe('Input error announcement (#121)', () => {
+  it('marks a shown error as an alert, and helper text as nothing', () => {
+    const { rerender } = render(<Input label="Email" helperText="Work address" />);
+    const helper = screen.getByText('Work address');
+    expect(screen.queryByRole('alert')).toBeNull();
+    rerender(<Input label="Email" helperText="Work address" error="Invalid email" />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Invalid email');
+    expect(helper).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Invalid email');
+  });
+});

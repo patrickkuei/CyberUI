@@ -101,11 +101,13 @@ const Toggle: React.FC<ToggleProps> = ({
   };
 
   const toggleClasses = cn(
-    'relative inline-flex items-center',
+    'inline-flex items-center',
     disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
   );
 
   const sliderClasses = cn(
+    // The knob is positioned against the track, so sizing or padding the label can't move it out.
+    'relative',
     getSizeClasses(size),
     getVariantClasses(variant, disabled),
     'peer-focus:outline-none peer-focus-visible:ring-2 rounded-full peer',

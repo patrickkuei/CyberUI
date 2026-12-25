@@ -364,3 +364,17 @@ describe('Slider onValueChange typing', () => {
     expect(invalid).toHaveLength(7);
   });
 });
+
+describe('Slider touch drag (#127)', () => {
+  it('stops the browser from taking over a drag that starts on the thumb', () => {
+    render(<Slider label="Gain" value={40} onValueChange={() => {}} />);
+    const thumb = screen.getByRole('slider');
+    expect(thumb.style.touchAction).toBe('none');
+    expect(thumb.parentElement!.style.touchAction).toBe('pan-y');
+  });
+
+  it('leaves scrolling alone when disabled', () => {
+    render(<Slider label="Gain" value={40} onValueChange={() => {}} disabled />);
+    expect(screen.getByRole('slider').style.touchAction).toBe('');
+  });
+});

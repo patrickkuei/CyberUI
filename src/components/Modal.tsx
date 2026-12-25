@@ -101,6 +101,12 @@ export interface ModalProps extends ModalCallbacks {
   onCancel?: () => void;
   /** Fired when the Confirm button is clicked. Only rendered if provided. */
   onConfirm?: () => void;
+  /**
+   * Short text at the left of the default footer, hidden on small screens.
+   * Pass `null` for none.
+   * @default '> ESC to abort', or nothing when `closeOnEscape` is `false`
+   */
+  footerHint?: React.ReactNode;
   /** Label for the Cancel button. @default 'Cancel' */
   cancelText?: string;
   /** Label for the Confirm button. @default 'Confirm' */
@@ -223,6 +229,7 @@ const Modal: React.FC<ModalProps> = memo(
     cancelText = "Cancel",
     confirmText = "Confirm",
     confirmLoading = false,
+    footerHint,
     showCancel = true,
     showConfirm = true,
     size = "lg",
@@ -409,7 +416,7 @@ const Modal: React.FC<ModalProps> = memo(
               ) : (
                 <div className="flex flex-col-reverse sm:flex-row justify-between items-center gap-3">
                   <span className="text-muted text-xs font-mono hidden sm:block">
-                    &gt; ESC to abort
+                    {footerHint === undefined ? closeOnEscape && '> ESC to abort' : footerHint}
                   </span>
                   <div className="flex gap-3 w-full sm:w-auto">
                     {showCancel && onCancel && (

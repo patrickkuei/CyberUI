@@ -152,6 +152,8 @@ const Select: React.FC<SelectProps> = ({
 
   const helperTextClasses = cn("mt-2 text-xs transition-colors duration-200", error ? "text-error" : "text-muted");
 
+  const describedById = error ? `${selectId}-error` : helperText ? `${selectId}-help` : undefined;
+
   return (
     <div className="w-full">
       {label && (
@@ -167,6 +169,8 @@ const Select: React.FC<SelectProps> = ({
           id={selectId}
           name={selectName}
           onChange={handleChange}
+          aria-invalid={!!error}
+          aria-describedby={describedById}
           {...props}
         >
           {placeholder && (
@@ -192,7 +196,7 @@ const Select: React.FC<SelectProps> = ({
             disabled ? "text-muted/50" : error ? "text-error" : "text-accent"
           }`}
         >
-          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <svg aria-hidden="true" className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
             <path
               fillRule="evenodd"
               d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
@@ -203,7 +207,14 @@ const Select: React.FC<SelectProps> = ({
       </div>
 
       {(helperText || error) && (
-        <div className={helperTextClasses}>{error || helperText}</div>
+        <div
+          key={error ? "error" : "help"}
+          id={describedById}
+          role={error ? "alert" : undefined}
+          className={helperTextClasses}
+        >
+          {error || helperText}
+        </div>
       )}
     </div>
   );

@@ -150,8 +150,9 @@ const FormField: React.FC<FormFieldProps> = ({
   const field = React.cloneElement(children, {
     id: fieldId,
     disabled: disabled || !!children.props.disabled,
-    'aria-invalid': state === 'error' || undefined,
-    'aria-required': required || undefined,
+    // Only add to what the child says about itself, never clear it.
+    'aria-invalid': state === 'error' || children.props['aria-invalid'],
+    'aria-required': required || children.props['aria-required'],
     'aria-describedby': describedBy,
   });
 

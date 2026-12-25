@@ -190,7 +190,7 @@ const Steps: React.FC<StepsProps> = ({
               <div className="flex flex-col w-full">
                 {/* Step row: triangle + title/description */}
                 <div className="flex items-start gap-1.5">
-                  <span className={cn('text-xs leading-5 flex-shrink-0', getTriangleColorClass(isCompleted, isCurrent, isError))}>
+                  <span aria-hidden="true" className={cn('text-xs leading-5 flex-shrink-0', getTriangleColorClass(isCompleted, isCurrent, isError))}>
                     ▸
                   </span>
                   <div className="flex flex-col">
@@ -204,7 +204,7 @@ const Steps: React.FC<StepsProps> = ({
                 </div>
                 {/* Chevrons aligned at fixed position */}
                 {index < items.length - 1 && (
-                  <div className="flex flex-col items-center py-0.5">
+                  <div aria-hidden="true" className="flex flex-col items-center py-0.5">
                     {[0, 1, 2].map((chevronIndex) => (
                       <div
                         key={chevronIndex}
@@ -231,7 +231,7 @@ const Steps: React.FC<StepsProps> = ({
 
             {/* Horizontal chevrons (only for horizontal mode) */}
             {!isVertical && index < items.length - 1 && (
-              <div className="flex">
+              <div aria-hidden="true" className="flex">
                 {[0, 1, 2].map((chevronIndex) => (
                   <div
                     key={chevronIndex}

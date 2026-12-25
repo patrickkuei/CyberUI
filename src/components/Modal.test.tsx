@@ -454,3 +454,21 @@ describe('Modal size (#94)', () => {
     }
   });
 });
+
+describe('Modal footerHint', () => {
+  const props = { isOpen: true, onClose: () => {}, onConfirm: () => {}, children: 'body' };
+
+  it('shows the Escape hint by default, but not when Escape does nothing', () => {
+    const { rerender } = render(<Modal {...props} />);
+    expect(screen.getByText('> ESC to abort')).toBeInTheDocument();
+    rerender(<Modal {...props} closeOnEscape={false} />);
+    expect(screen.queryByText('> ESC to abort')).toBeNull();
+  });
+
+  it('can be replaced or removed', () => {
+    const { rerender } = render(<Modal {...props} footerHint="Esc closes" />);
+    expect(screen.getByText('Esc closes')).toBeInTheDocument();
+    rerender(<Modal {...props} footerHint={null} />);
+    expect(screen.queryByText('> ESC to abort')).toBeNull();
+  });
+});
