@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`Modal`, `Drawer` / Tab stays inside** — both set `aria-modal`, but Tab walked out into the page behind. Tab and Shift+Tab now wrap inside the open panel, and only the top dialog does this when two are open. A control that handles Tab itself, or a menu or listbox drawn over the dialog, keeps its own behaviour (#123).
+- **`Modal`, `Drawer` / focus after the parent closes them** — setting `isOpen` to `false` yourself, or unmounting the open dialog, now returns focus to the element that opened it, like Escape and the close button already did. As before, this applies when the last input was the keyboard (#130).
+- **`Modal` / mounted already open in StrictMode** — `{open && <Modal isOpen … />}` stayed in its opening state in development, with its title and body invisible and no focus. It now opens normally.
 - **`Toggle` / accessible name** — a `Toggle` with a `label` and no `id` had no accessible name, although its own example is written that way. It now generates an id when you don't pass one (#120).
 - **`Toggle` / keyboard focus** — the switch now shows a 2px ring when it has keyboard focus. The ring had a colour but no width. On `secondary` and `accent` it takes the other one's colour, so it still shows when the switch is on (#126).
 - **`Checkbox` / keyboard focus** — the box now shows the same 2px ring as `RadioGroup` when it has keyboard focus. Nothing was drawn before.

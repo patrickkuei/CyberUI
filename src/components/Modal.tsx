@@ -263,6 +263,7 @@ const Modal: React.FC<ModalProps> = memo(
         modalRef.current?.focus();
       },
       onClose,
+      modalPanelRef: modalRef,
     });
 
     // onOpen fires once per genuine open, immediately — unlike

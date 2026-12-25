@@ -72,6 +72,16 @@ export interface UseDialogBehaviorOptions {
    * reads the ref's current value.
    */
   getRestoreFocusTarget?: () => HTMLElement | null;
+  /**
+   * The panel of a full-overlay dialog that claims `aria-modal` (Modal,
+   * Drawer). When set, Tab and Shift+Tab wrap inside the panel while the
+   * dialog is open, and focus is also restored when the caller closes the
+   * dialog itself, by setting `isOpen` to `false` or unmounting it (every
+   * other close goes through `close()`).
+   *
+   * Anchored popovers leave it unset: Tab is meant to leave them.
+   */
+  modalPanelRef?: React.RefObject<HTMLElement | null>;
 }
 
 export interface UseDialogBehaviorResult {
@@ -112,6 +122,87 @@ function trackInputModality(): void {
   document.addEventListener('keydown', () => { isKeyboardModality = true; }, true);
   document.addEventListener('mousedown', () => { isKeyboardModality = false; }, true);
   document.addEventListener('touchstart', () => { isKeyboardModality = false; }, true);
+}
+
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'area[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  'summary',
+  'iframe',
+  'audio[controls]',
+  'video[controls]',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[tabindex]',
+].join(',');
+
+/** The elements in `panel` that Tab can reach, in DOM order. */
+function getTabbable(panel: HTMLElement): HTMLElement[] {
+  const candidates = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (el) =>
+      el.tabIndex >= 0 &&
+      !el.closest('[inert], [hidden]') &&
+      !el.matches('fieldset[disabled] *') &&
+      isRendered(el)
+  );
+  // A radio group is one tab stop: its checked radio, or any radio when none is.
+  return candidates.filter((el) => {
+    if (!(el instanceof HTMLInputElement) || el.type !== 'radio' || !el.name || el.checked) return true;
+    return !candidates.some(
+      (other) =>
+        other instanceof HTMLInputElement &&
+        other.type === 'radio' &&
+        other.name === el.name &&
+        other.form === el.form &&
+        other.checked
+    );
+  });
+}
+
+function isRendered(el: HTMLElement): boolean {
+  // `visibility` inherits, so the element's own value is enough. `display`
+  // doesn't, so walk up.
+  if (getComputedStyle(el).visibility === 'hidden') return false;
+  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+    if (getComputedStyle(node).display === 'none') return false;
+  }
+  return true;
+}
+
+// Open modal panels, oldest first. Only the last one traps Tab, so a Modal
+// opened from a Drawer doesn't fight it over focus.
+const modalPanels: React.RefObject<HTMLElement | null>[] = [];
+
+/** Keeps Tab inside `panel`. Leaves the event alone when the browser's own move stays inside. */
+function trapTab(e: KeyboardEvent, panel: HTMLElement): void {
+  const active = document.activeElement as HTMLElement | null;
+  const inside = panel.contains(active);
+  // Focus is in another popup drawn over the dialog (a portalled menu or
+  // listbox, a native <dialog>): that popup decides what Tab does.
+  if (!inside && active?.closest('dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) {
+    return;
+  }
+  const tabbable = getTabbable(panel);
+  if (tabbable.length === 0) {
+    e.preventDefault();
+    panel.focus();
+    return;
+  }
+  const first = tabbable[0];
+  const last = tabbable[tabbable.length - 1];
+  if (!inside) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  } else if (e.shiftKey && (active === first || active === panel)) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && active === last) {
+    e.preventDefault();
+    first.focus();
+  }
 }
 
 let scrollLockCount = 0;
@@ -174,6 +265,7 @@ export function useDialogBehavior(
     onClose,
     restoreFocus = 'if-unclaimed',
     getRestoreFocusTarget,
+    modalPanelRef,
   } = options;
 
   // Under reduced motion every caller's open/close is a short opacity fade
@@ -202,6 +294,9 @@ export function useDialogBehavior(
   // cycles the same way Drawer's old `hasEntered` state did before this hook
   // existed — that's exactly why it's needed to detect a *genuine* transition.
   const wasOpenRef = useRef(false);
+  // The latest `isOpen`, for the unmount cleanup below.
+  const wasOpenWhenLeavingRef = useRef(isOpen);
+  wasOpenWhenLeavingRef.current = isOpen;
 
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -306,10 +401,7 @@ export function useDialogBehavior(
   const closeRef = useRef(close);
   closeRef.current = close;
 
-  useEffect(() => {
-    if (!pendingRestoreRef.current) return;
-    pendingRestoreRef.current = false;
-
+  const restoreFocusNow = useCallback(() => {
     const mode = restoreFocusRef.current;
     const target = getRestoreFocusTargetRef.current?.() ?? previouslyFocusedRef.current;
     if (mode !== 'never' && target) {
@@ -318,6 +410,12 @@ export function useDialogBehavior(
         target.focus?.();
       }
     }
+  }, []);
+
+  useEffect(() => {
+    if (!pendingRestoreRef.current) return;
+    pendingRestoreRef.current = false;
+    restoreFocusNow();
   });
 
   // Genuine closed->open transition, for externally-controlled callers
@@ -329,17 +427,62 @@ export function useDialogBehavior(
     if (isOpen && !wasOpenRef.current && !openCalledDirectlyRef.current) {
       openRef.current();
     }
+    // The caller closed a modal dialog itself (a "Done" button inside it that
+    // sets isOpen to false), so close() never ran. The panel and the focus in
+    // it are gone all the same.
+    if (!isOpen && wasOpenRef.current && modalPanelRef) {
+      pendingRestoreRef.current = true;
+    }
     openCalledDirectlyRef.current = false;
     wasOpenRef.current = isOpen;
-  }, [isOpen]);
+  }, [isOpen, modalPanelRef]);
 
   // Unmount safety net.
   useEffect(() => {
     return () => {
       if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
-      if (openTimeoutRef.current) clearTimeout(openTimeoutRef.current);
+      if (openTimeoutRef.current) {
+        clearTimeout(openTimeoutRef.current);
+        openTimeoutRef.current = null;
+        // StrictMode runs this cleanup right after the first mount, then runs
+        // the effects again on the same refs. A dialog mounted already open
+        // has just lost its open timer, so let the transition effect above
+        // start the open cycle again. Without this it stays in `isOpening`
+        // for good, with its title and body at zero opacity.
+        wasOpenRef.current = false;
+      }
     };
   }, []);
+
+  // Focus restore for a modal dialog unmounted while open
+  // (`{open && <Modal isOpen … />}`). Deferred, because StrictMode's rehearsal
+  // unmount looks the same until the effect runs again.
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (!modalPanelRef || !wasOpenWhenLeavingRef.current) return;
+      queueMicrotask(() => {
+        if (!mountedRef.current) restoreFocusNow();
+      });
+    };
+  }, [modalPanelRef, restoreFocusNow]);
+
+  useEffect(() => {
+    if (!isOpen || !modalPanelRef) return;
+    modalPanels.push(modalPanelRef);
+    const handleTab = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || e.defaultPrevented) return;
+      if (modalPanels[modalPanels.length - 1] !== modalPanelRef || !modalPanelRef.current) return;
+      trapTab(e, modalPanelRef.current);
+    };
+    document.addEventListener('keydown', handleTab);
+    return () => {
+      document.removeEventListener('keydown', handleTab);
+      modalPanels.splice(modalPanels.indexOf(modalPanelRef), 1);
+    };
+  }, [isOpen, modalPanelRef]);
 
   // Escape — document-level, stable listener via latest-value refs so it
   // never needs to resubscribe (and never goes stale) across re-renders.
