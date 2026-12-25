@@ -118,7 +118,7 @@ const Checkbox: React.FC<CheckboxProps> = ({
         <div className={cn('relative flex-shrink-0', sizeClasses)}>
           <input
             type="checkbox"
-            className="absolute opacity-0 w-0 h-0"
+            className="peer absolute opacity-0 w-0 h-0"
             checked={isChecked}
             onChange={handleChange}
             disabled={disabled}
@@ -126,7 +126,7 @@ const Checkbox: React.FC<CheckboxProps> = ({
           />
 
           <svg
-            className="absolute inset-0 w-full h-full pointer-events-none"
+            className="absolute inset-0 w-full h-full pointer-events-none rounded-sm peer-focus-visible:ring-2 peer-focus-visible:ring-secondary"
             viewBox="0 0 20 20"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
