@@ -196,3 +196,17 @@ describe('LinearProgress', () => {
     });
   });
 });
+
+describe('LinearProgress accessible name', () => {
+  it('is named by ariaLabel, or by the element ariaLabelledBy points at', () => {
+    const { rerender } = render(<LinearProgress progress={40} fullWidth ariaLabel="Upload" />);
+    expect(screen.getByRole('progressbar', { name: 'Upload' })).toBeInTheDocument();
+    rerender(
+      <>
+        <span id="heading">Neural sync</span>
+        <LinearProgress progress={40} fullWidth ariaLabel="Upload" ariaLabelledBy="heading" />
+      </>
+    );
+    expect(screen.getByRole('progressbar', { name: 'Neural sync' })).toBeInTheDocument();
+  });
+});

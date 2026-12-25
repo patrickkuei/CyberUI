@@ -180,7 +180,13 @@ const Input: React.FC<InputProps> = ({
 
       {/* Helper Text or Error */}
       {(helperText || error) && (
-        <div id={error ? `${inputId}-error` : `${inputId}-help`} className={`text-xs font-mono ${error ? 'text-error' : 'text-muted'}`}>
+        <div
+          // Keyed, so switching from helper text to an error inserts a new alert, which is what gets announced.
+          key={error ? 'error' : 'help'}
+          id={error ? `${inputId}-error` : `${inputId}-help`}
+          role={error ? 'alert' : undefined}
+          className={`text-xs font-mono ${error ? 'text-error' : 'text-muted'}`}
+        >
           {error || helperText}
         </div>
       )}

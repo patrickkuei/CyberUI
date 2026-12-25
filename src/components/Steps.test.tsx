@@ -146,3 +146,14 @@ describe('Steps reduced motion', () => {
     expect(screen.getByText('Login').className).toContain('motion-reduce:after:transition-none');
   });
 });
+
+describe('Steps decorative glyphs (#122)', () => {
+  it.each(['horizontal', 'vertical'] as const)('hides every glyph from assistive tech when %s', (orientation) => {
+    const { container } = render(<Steps items={stepsWithStatus} orientation={orientation} />);
+    const exposed = [...container.querySelectorAll('*')].filter(
+      (el) => el.children.length === 0 && /^[▸›]$/.test(el.textContent!.trim()) && !el.closest('[aria-hidden="true"]')
+    );
+    expect(exposed).toEqual([]);
+    expect(container.textContent).toContain('›');
+  });
+});

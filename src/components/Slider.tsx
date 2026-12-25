@@ -429,6 +429,9 @@ function Slider<V extends SliderValue = number>({
           trackHeightClasses,
           disabled ? 'cursor-not-allowed' : 'cursor-pointer'
         )}
+        // Without this the browser takes over a touch drag inside anything that
+        // scrolls. A vertical swipe that starts on the track still scrolls the page.
+        style={{ touchAction: disabled ? undefined : 'pan-y' }}
         onPointerDown={handleTrackPointerDown}
       >
         <div
@@ -456,7 +459,7 @@ function Slider<V extends SliderValue = number>({
               thumbSizeClasses,
               THUMB_VARIANT_CLASSES[variant]
             )}
-            style={{ left: `${percentOf(values[index])}%`, zIndex: thumbZIndex(index) }}
+            style={{ left: `${percentOf(values[index])}%`, zIndex: thumbZIndex(index), touchAction: disabled ? undefined : 'none' }}
             onPointerDown={(e) => handleThumbPointerDown(e, index)}
             onKeyDown={(e) => handleKeyDown(e, index)}
           />

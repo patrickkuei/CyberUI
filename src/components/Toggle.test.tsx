@@ -86,3 +86,12 @@ describe('Toggle reduced motion', () => {
     expect(track.className).toContain('motion-reduce:after:transition-none');
   });
 });
+
+describe('Toggle knob position (#135)', () => {
+  it('positions the knob against the track, not the label', () => {
+    const { container } = render(<Toggle label="Shields" />);
+    const track = container.querySelector('input.peer')!.nextElementSibling!;
+    expect(track).toHaveClass('relative');
+    expect(track.parentElement).not.toHaveClass('relative');
+  });
+});

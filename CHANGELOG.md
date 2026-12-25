@@ -12,8 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Table` / `getRowProps`** — extra attributes for each body row: `data-*`, `id`, `aria-current` for a selected row, a merged `className`, a roving `tabIndex`. The return type is exported as `TableRowProps`.
 - **`Table` / column `ariaSort`** — sets `aria-sort` on that column's header cell. `Table` still leaves the sorting itself to you.
 
+- **`Modal` / `footerHint`** — replaces the `> ESC to abort` text in the default footer. Pass `null` for none.
+- **`LinearProgress` / `ariaLabel`, `ariaLabelledBy`** — name the bar for screen readers. There was no way to do it before.
+
 ### Fixed
 
+- **`Input`, `Select` / errors are announced** — an error that appears now has `role="alert"`, as in `FormField` (#121).
+- **`Select` / error and helper text** — tied to the field with `aria-describedby`, and `aria-invalid` is set while there is an error (#129).
+- **`Slider` / touch drag** — a drag no longer stops part-way inside something that scrolls. A vertical swipe that starts on the track still scrolls the page (#127).
+- **`Toggle` / knob position** — the knob stays in its track when you size or pad the label (#135).
+- **`Steps` / decorative glyphs** — the arrows and markers are hidden from screen readers (#122).
+- **`FormField` / child state** — no longer clears an `aria-required` or `aria-invalid` that the child sets itself.
+- **`Modal` / Escape hint** — `> ESC to abort` no longer shows when `closeOnEscape` is `false`.
 - **`Modal`, `Drawer` / Tab stays inside** — both set `aria-modal`, but Tab walked out into the page behind. Tab and Shift+Tab now wrap inside the open panel, and only the top dialog does this when two are open. A control that handles Tab itself, or a menu or listbox drawn over the dialog, keeps its own behaviour (#123).
 - **`Modal`, `Drawer` / focus after the parent closes them** — setting `isOpen` to `false` yourself, or unmounting the open dialog, now returns focus to the element that opened it, like Escape and the close button already did. As before, this applies when the last input was the keyboard (#130).
 - **`Modal` / mounted already open in StrictMode** — `{open && <Modal isOpen … />}` stayed in its opening state in development, with its title and body invisible and no focus. It now opens normally.

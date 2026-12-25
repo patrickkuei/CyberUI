@@ -48,3 +48,20 @@ describe('Select Component', () => {
     expect(disabledOption.disabled).toBe(true);
   });
 });
+
+describe('Select message wiring (#129)', () => {
+  it('ties the error to the field and announces it', () => {
+    render(<Select label="Room" options={[{ value: 'a', label: 'A' }]} error="Pick a room" />);
+    const select = screen.getByRole('combobox', { name: 'Room' });
+    expect(select).toBeInvalid();
+    expect(select).toHaveAccessibleDescription('Pick a room');
+    expect(screen.getByRole('alert')).toHaveTextContent('Pick a room');
+  });
+
+  it('ties helper text to the field without an alert', () => {
+    render(<Select label="Room" options={[{ value: 'a', label: 'A' }]} helperText="Any floor" />);
+    expect(screen.getByRole('combobox')).toHaveAccessibleDescription('Any floor');
+    expect(screen.getByRole('combobox')).toBeValid();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});

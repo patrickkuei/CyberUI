@@ -174,3 +174,15 @@ describe('FormField Component', () => {
     expect(screen.getByText('Responsive Field')).toBeInTheDocument();
   });
 });
+
+describe('FormField keeps the state its child sets', () => {
+  it('does not clear aria-required or aria-invalid', () => {
+    render(
+      <FormField label="Reason">
+        <textarea aria-required aria-invalid />
+      </FormField>
+    );
+    expect(screen.getByRole('textbox')).toBeRequired();
+    expect(screen.getByRole('textbox')).toBeInvalid();
+  });
+});

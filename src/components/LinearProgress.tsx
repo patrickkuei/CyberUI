@@ -65,6 +65,10 @@ export interface LinearProgressProps {
    * That replace behaviour is deprecated: from 3.0 `className` will be added after the base classes, as it already is with `fullWidth`.
    */
   className?: string;
+  /** What is progressing, for screen readers (e.g. `'Upload'`). Use `ariaLabelledBy` instead when that text is already on the page. */
+  ariaLabel?: string;
+  /** Id of the element that names the bar. Takes precedence over `ariaLabel`. */
+  ariaLabelledBy?: string;
 }
 
 /**
@@ -91,6 +95,8 @@ const LinearProgress: React.FC<LinearProgressProps> = ({
   fullWidth = false,
   animate = true,
   className = "",
+  ariaLabel,
+  ariaLabelledBy,
 }) => {
   const getWidthClasses = (size: ResponsiveValue<'sm' | 'md' | 'lg'>): string => {
     return getResponsiveClasses(size, RESPONSIVE_SIZE_MAPS.linearProgress.width);
@@ -124,6 +130,8 @@ const LinearProgress: React.FC<LinearProgressProps> = ({
     <div
       className={containerClasses}
       role="progressbar"
+      aria-label={ariaLabelledBy ? undefined : ariaLabel}
+      aria-labelledby={ariaLabelledBy}
       aria-valuenow={Math.max(0, Math.min(100, progress))}
       aria-valuemin={0}
       aria-valuemax={100}
