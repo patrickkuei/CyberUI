@@ -523,7 +523,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
                         onFocus={() => setFocusedDate(day.date)}
                         className={cn(
                           'm-0.5 flex h-8 items-center justify-center rounded-md font-mono text-sm outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-secondary/70',
-                          !day.inCurrentMonth && 'text-muted/30',
+                          !day.inCurrentMonth && 'text-muted',
                           dayDisabled
                             ? 'cursor-not-allowed text-muted/30 opacity-50'
                             : day.inCurrentMonth

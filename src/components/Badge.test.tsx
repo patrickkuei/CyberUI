@@ -403,3 +403,34 @@ describe('Badge', () => {
     });
   });
 });
+
+describe('Badge disabled (#117)', () => {
+  it('ignores click, Enter and Space, and leaves the tab order', () => {
+    const onClick = vi.fn();
+    const onAncestorClick = vi.fn();
+    render(
+      <div onClick={onAncestorClick}>
+        <Badge onClick={onClick} disabled>
+          Locked
+        </Badge>
+      </div>
+    );
+    const badge = screen.getByRole('button', { name: 'Locked' });
+    fireEvent.click(badge);
+    fireEvent.keyDown(badge, { key: 'Enter' });
+    fireEvent.keyDown(badge, { key: ' ' });
+    fireEvent.keyUp(badge, { key: ' ' });
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onAncestorClick).not.toHaveBeenCalled();
+    expect(badge).toHaveAttribute('aria-disabled', 'true');
+    expect(badge).not.toHaveAttribute('tabindex');
+    expect(badge).toHaveClass('opacity-50', 'cursor-not-allowed');
+  });
+
+  it('changes nothing on a badge that is not clickable', () => {
+    const { container, rerender } = render(<Badge>Online</Badge>);
+    const before = container.innerHTML;
+    rerender(<Badge disabled>Online</Badge>);
+    expect(container.innerHTML).toBe(before);
+  });
+});

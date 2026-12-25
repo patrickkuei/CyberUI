@@ -14,9 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`Modal` / `footerHint`** — replaces the `> ESC to abort` text in the default footer. Pass `null` for none.
 - **`LinearProgress` / `ariaLabel`, `ariaLabelledBy`** — name the bar for screen readers. There was no way to do it before.
+- **`Badge` / `disabled`** — turns off a clickable badge: no click, Enter or Space, out of the tab order, announced as unavailable, and faded. No effect on other badges (#117).
 
 ### Fixed
 
+- **Glow animations / colour tokens** — the glow on an open `Modal` or `Drawer`, and the other colour-cycling animations, now follow your `--color-*` overrides. A second copy with fixed colours used to win (#124).
+- **`DatePicker` / days outside the month** — readable now: 4.72:1 instead of 1.63:1 (#116).
+- **`Image` / "Loading..." text** — uses the default text colour, so it is readable on its gradient (#116).
 - **`Input`, `Select` / errors are announced** — an error that appears now has `role="alert"`, as in `FormField` (#121).
 - **`Select` / error and helper text** — tied to the field with `aria-describedby`, and `aria-invalid` is set while there is an error (#129).
 - **`Slider` / touch drag** — a drag no longer stops part-way inside something that scrolls. A vertical swipe that starts on the track still scrolls the page (#127).

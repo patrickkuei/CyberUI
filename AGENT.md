@@ -55,7 +55,7 @@ Each tool gets the guide in a file of its own by default, so its instruction fil
 | `Accordion` | Collapsible section list. `mode`: `single` (default) or `multiple` open panels. |
 | `Drawer` | Slide-in side panel from any edge (`left`/`right`/`top`/`bottom`). Shares Modal's controlled `isOpen`/`onClose` pattern and overlay behavior. |
 | `Notification` | Toast notifications. Use `useCyberNotifications` hook. |
-| `Badge` | Status indicator. Variants: `primary`, `secondary`, `accent`, `success`, `error`, `warning` (filled), `neutral` (outline). `shape`: `pill`, `rounded` or `square`. `shadow={false}` for a flat badge. `clickable`/`onClick` makes it a focusable `role="button"` (Enter/Space activate). Accepts `<span>` attributes (`aria-label`, `role`, `tabIndex`, `onKeyDown`, ...). |
+| `Badge` | Status indicator. Variants: `primary`, `secondary`, `accent`, `success`, `error`, `warning` (filled), `neutral` (outline). `shape`: `pill`, `rounded` or `square`. `shadow={false}` for a flat badge. `clickable`/`onClick` makes it a focusable `role="button"` (Enter/Space activate). `disabled` turns a clickable badge off. Accepts `<span>` attributes (`aria-label`, `role`, `tabIndex`, `onKeyDown`, ...). |
 | `Skeleton` | Loading placeholder. |
 | `Tooltip` | Neon-bordered popover on hover/focus/tap (touch: tap toggles, outside tap closes). Placements: `top`, `bottom`, `left`, `right`. `glow={false}` for a quieter panel next to dense content. |
 | `CircularProgress` | Dual-ring circular progress indicator. |

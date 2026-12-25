@@ -483,7 +483,7 @@ const ImageBase: React.FC<ImageBaseProps> = memo(
             >
               {placeholder || (
                 <div className="animate-pulse motion-reduce:animate-none bg-gradient-to-r from-accent/20 to-secondary/20 w-full h-full flex items-center justify-center">
-                  <div className="text-muted text-sm">Loading...</div>
+                  <div className="text-default text-sm">Loading...</div>
                 </div>
               )}
             </div>
