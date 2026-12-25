@@ -68,7 +68,7 @@ These are fixed, along with older issues, in [#136](https://github.com/patrickku
 ## Limits
 
 - **Small sample.** Three runs each, one model, one request. The blind means differ by 0.9 points, while runs in the same group differ by up to 2.4.
-- **Looks were not tested.** The neon look is CyberUI's most distinctive feature, so this says nothing about it.
+- **Looks were not tested.** The neon look is CyberUI's most distinctive feature, so this says nothing about it. I looked at the nine pages myself afterwards. I saw no big difference: CyberUI's neon colours stood out more, and the pages without a library had softer contrast.
 - **The task was too easy to separate the groups.** Every run passed every hidden test. A weaker model might need a library more.
 - **Mantine stood in for shadcn/ui,** the agents' usual choice, because its site could not be reached from the test environment.
 - **Not fully blind.** The building agents could see some background about the project, which would more likely favour CyberUI. Judges did not see the group names, but the `> ESC to abort` text in CyberUI's `Modal` may have given it away.
