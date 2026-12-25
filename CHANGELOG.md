@@ -7,11 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-25
+
 ### Added
 
 - **`Table` / `getRowProps`** — extra attributes for each body row: `data-*`, `id`, `aria-current` for a selected row, a merged `className`, a roving `tabIndex`. The return type is exported as `TableRowProps`.
 - **`Table` / column `ariaSort`** — sets `aria-sort` on that column's header cell. `Table` still leaves the sorting itself to you.
-
 - **`Modal` / `footerHint`** — replaces the `> ESC to abort` text in the default footer. Pass `null` for none.
 - **`LinearProgress` / `ariaLabel`, `ariaLabelledBy`** — name the bar for screen readers. There was no way to do it before.
 - **`Badge` / `disabled`** — turns off a clickable badge: no click, Enter or Space, out of the tab order, announced as unavailable, and faded. No effect on other badges (#117).

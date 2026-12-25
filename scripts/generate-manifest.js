@@ -47,7 +47,7 @@ const DOC_SUMMARIES = {
   LinearProgress: 'Smooth horizontal progress bar. By default a fixed width chosen by `size` (`className` replaces it); this default is deprecated, so set `fullWidth` to fill the container (from 3.0 it will). `animate={false}` drops the width transition for values driven every frame.',
   SegmentedProgress: 'Segmented progress: `variant="radial"` (circular arc gauge, default) or `variant="block"` (discrete filled blocks ▮▮▮▯▯).',
   TabNavigation: 'Animated tab bar.',
-  Badge: 'Status indicator. Variants: `primary`, `secondary`, `accent`, `success`, `error`, `warning` (filled), `neutral` (outline). `shape`: `pill`, `rounded` or `square`. `shadow={false}` for a flat badge. `clickable`/`onClick` makes it a focusable `role="button"` (Enter/Space activate). Accepts `<span>` attributes (`aria-label`, `role`, `tabIndex`, `onKeyDown`, ...).',
+  Badge: 'Status indicator. Variants: `primary`, `secondary`, `accent`, `success`, `error`, `warning` (filled), `neutral` (outline). `shape`: `pill`, `rounded` or `square`. `shadow={false}` for a flat badge. `clickable`/`onClick` makes it a focusable `role="button"` (Enter/Space activate). `disabled` turns a clickable badge off. Accepts `<span>` attributes (`aria-label`, `role`, `tabIndex`, `onKeyDown`, ...).',
   Toggle: 'Cyberpunk switch.',
   Select: 'Styled dropdown.',
   Skeleton: 'Loading placeholder.',
@@ -70,7 +70,7 @@ const DOC_SUMMARIES = {
   Drawer: 'Slide-in side panel from any edge (`left`/`right`/`top`/`bottom`). Shares Modal\'s controlled `isOpen`/`onClose` pattern and overlay behavior.',
   Combobox: 'Searchable select — text input filters `options` as you type. WAI-ARIA combobox pattern, optional `allowCustomValue` for free-text entry.',
   DatePicker: 'Single-date picker with a text-input trigger and a keyboard-navigable calendar grid popover. `minDate`/`maxDate` bounds, neon-highlighted selected day, glow on today.',
-  Table: 'Semantic `columns`/`data` table, generic over your row type (`TableColumn<Row>[]`, typed `render`/`onRowClick`). Neon header row, hover-glow rows, optional `variant="striped"` alternating tint.',
+  Table: 'Semantic `columns`/`data` table, generic over your row type (`TableColumn<Row>[]`, typed `render`/`onRowClick`). It doesn\'t sort or select: sort `data` yourself, set the column\'s `ariaSort`, and mark rows with `getRowProps` (`data-*`, `aria-current`, `className`). Neon header row, hover-glow rows, optional `variant="striped"` alternating tint.',
 };
 
 // SegmentedProgress exports `type SegmentedProgressProps = RadialProps | BlockProps`,
