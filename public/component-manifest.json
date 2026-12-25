@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "2.8.0",
-  "generatedAt": "2026-10-16T08:15:46.134Z",
+  "packageVersion": "2.9.0",
+  "generatedAt": "2026-12-25T03:03:31.940Z",
   "categoryOrder": [
     "Forms",
     "Layout",
@@ -954,6 +954,13 @@
           "description": "Fired when the Confirm button is clicked. Only rendered if provided."
         },
         {
+          "name": "footerHint",
+          "type": "ReactNode",
+          "required": false,
+          "default": "'> ESC to abort', or nothing when `closeOnEscape` is `false`",
+          "description": "Short text at the left of the default footer, hidden on small screens.\nPass `null` for none."
+        },
+        {
           "name": "cancelText",
           "type": "string | undefined",
           "required": false,
@@ -1310,7 +1317,7 @@
       "sourceFile": "src/components/Badge.tsx",
       "displayName": "CyberUI.Badge",
       "description": "A compact Cyberpunk-style tag or indicator used for status, categories, or metrics.",
-      "docSummary": "Status indicator. Variants: `primary`, `secondary`, `accent`, `success`, `error`, `warning` (filled), `neutral` (outline). `shape`: `pill`, `rounded` or `square`. `shadow={false}` for a flat badge. `clickable`/`onClick` makes it a focusable `role=\"button\"` (Enter/Space activate). Accepts `<span>` attributes (`aria-label`, `role`, `tabIndex`, `onKeyDown`, ...).",
+      "docSummary": "Status indicator. Variants: `primary`, `secondary`, `accent`, `success`, `error`, `warning` (filled), `neutral` (outline). `shape`: `pill`, `rounded` or `square`. `shadow={false}` for a flat badge. `clickable`/`onClick` makes it a focusable `role=\"button\"` (Enter/Space activate). `disabled` turns a clickable badge off. Accepts `<span>` attributes (`aria-label`, `role`, `tabIndex`, `onKeyDown`, ...).",
       "storybookPath": "components-badge--docs",
       "manifestOverride": false,
       "props": [
@@ -1383,6 +1390,13 @@
           "required": false,
           "default": "pill",
           "description": "Corner shape of the badge.\n- `pill`: fully rounded ends (`rounded-full`).\n- `rounded`: slightly rounded corners (`rounded-md`).\n- `square`: sharp corners (`rounded-none`)."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": false,
+          "description": "Turns off a clickable badge: it ignores clicks, Enter and Space, leaves\nthe tab order, is announced as unavailable (`aria-disabled`) and looks\nfaded. No effect on a badge that isn't clickable."
         }
       ]
     },
@@ -1744,6 +1758,20 @@
           "required": false,
           "default": "",
           "description": "Custom class name for the track.\nWithout `fullWidth`, passing any `className` replaces the size-based width, so the bar has no width class unless you add one.\nThat replace behaviour is deprecated: from 3.0 `className` will be added after the base classes, as it already is with `fullWidth`."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string | undefined",
+          "required": false,
+          "default": null,
+          "description": "What is progressing, for screen readers (e.g. `'Upload'`). Use `ariaLabelledBy` instead when that text is already on the page."
+        },
+        {
+          "name": "ariaLabelledBy",
+          "type": "string | undefined",
+          "required": false,
+          "default": null,
+          "description": "Id of the element that names the bar. Takes precedence over `ariaLabel`."
         }
       ]
     },
@@ -2338,8 +2366,8 @@
       "category": "Display",
       "sourceFile": "src/components/Table.tsx",
       "displayName": "Table",
-      "description": "A cyberpunk-styled, semantic data table: neon header row, hover-glow rows,\nand an optional alternating row tint. Sorting, filtering, pagination, and\nvirtualization are intentionally out of scope — pair with `Pagination` for\npaged data.",
-      "docSummary": "Semantic `columns`/`data` table, generic over your row type (`TableColumn<Row>[]`, typed `render`/`onRowClick`). Neon header row, hover-glow rows, optional `variant=\"striped\"` alternating tint.",
+      "description": "A cyberpunk-styled, semantic data table: neon header row, hover-glow rows,\nand an optional alternating row tint. Sorting, filtering, pagination, and\nvirtualization are intentionally out of scope — pair with `Pagination` for\npaged data, and tell assistive tech about your own sorting and selection\nwith a column's `ariaSort` and `getRowProps`.",
+      "docSummary": "Semantic `columns`/`data` table, generic over your row type (`TableColumn<Row>[]`, typed `render`/`onRowClick`). It doesn't sort or select: sort `data` yourself, set the column's `ariaSort`, and mark rows with `getRowProps` (`data-*`, `aria-current`, `className`). Neon header row, hover-glow rows, optional `variant=\"striped\"` alternating tint.",
       "storybookPath": "components-table--docs",
       "manifestOverride": false,
       "props": [
@@ -2405,6 +2433,13 @@
           "required": false,
           "default": null,
           "description": "Fired when a row is clicked, or activated via Enter/Space while it has\nfocus. Providing this makes every row keyboard-focusable (`tabIndex={0}`)\n— rows keep their native `row` semantics rather than switching to\n`role=\"button\"`, since overriding a `<tr>`'s role breaks its `<td>`\nchildren's column association for assistive tech. The click affordance\nis visual + keyboard only, not announced as a button."
+        },
+        {
+          "name": "getRowProps",
+          "type": "((row: T, rowIndex: number) => TableRowProps) | undefined",
+          "required": false,
+          "default": null,
+          "description": "Extra attributes for a body row: `data-*`, `id`, `className`,\n`aria-current` for the selected row, a roving `tabIndex`. `className` is\nmerged with the row's own classes, and yours win on conflict.\n@example getRowProps={(unit) => ({\n  'data-testid': `unit-${unit.id}`,\n  'aria-current': unit.id === selectedId || undefined,\n  className: unit.id === selectedId ? 'bg-surface' : undefined,\n})}"
         },
         {
           "name": "className",
