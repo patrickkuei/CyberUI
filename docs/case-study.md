@@ -72,7 +72,7 @@ These are fixed, along with older issues, in [#136](https://github.com/patrickku
 - **The task was too easy to separate the groups.** Every run passed every hidden test. A weaker model might need a library more.
 - **Mantine stood in for shadcn/ui,** the agents' usual choice, because its site could not be reached from the test environment.
 - **Not fully blind.** The building agents could see some background about the project, which would more likely favour CyberUI. Judges did not see the group names, but the `> ESC to abort` text in CyberUI's `Modal` may have given it away.
-- **The setup had faults.** Four mistakes in the hidden tests were fixed for all nine apps and the tests were run again. The starting project also loaded CyberUI's stylesheet after the app's CSS, which explains part of its extra CSS.
+- **The setup had faults.** Four mistakes in the hidden tests were fixed for all nine apps, which meant dropping one test, and the tests were run again. The starting project also loaded CyberUI's stylesheet after the app's CSS, which explains part of its extra CSS.
 - **AI on every side.** Claude planned and ran the test and drafted this page, and the builders and judges were AI agents too. I chose the direction. No human operator scored the apps.
 
 ## What I take from it
