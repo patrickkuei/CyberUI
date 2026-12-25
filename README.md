@@ -13,6 +13,7 @@ A cyberpunk-themed React UI library with neon-styled components and futuristic a
 </details>
 
 - **[Live Demo & Storybook](https://patrickkuei.github.io/CyberUI)** — interactive component docs and examples
+- **[Case study](https://github.com/patrickkuei/CyberUI/blob/master/docs/case-study.md)**: designing CyberUI for AI agents, and what a controlled test showed about its limits
 
 ## Quick Start
 
