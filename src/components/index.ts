@@ -71,7 +71,7 @@ export type { SliderProps, SliderValue } from './Slider';
 export type { DrawerProps, DrawerSide } from './Drawer';
 export type { ComboboxProps, ComboboxOption } from './Combobox';
 export type { DatePickerProps } from './DatePicker';
-export type { TableProps, TableColumn, TableRowData } from './Table';
+export type { TableProps, TableColumn, TableRowData, TableRowProps } from './Table';
 
 export type { ResponsiveValue, Breakpoint } from '../utils/responsive';
 export { getResponsiveClasses, combineResponsiveClasses, RESPONSIVE_SIZE_MAPS } from '../utils/responsive';

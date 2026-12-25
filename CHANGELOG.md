@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`Table` / `getRowProps`** — extra attributes for each body row: `data-*`, `id`, `aria-current` for a selected row, a merged `className`, a roving `tabIndex`. The return type is exported as `TableRowProps`.
+- **`Table` / column `ariaSort`** — sets `aria-sort` on that column's header cell. `Table` still leaves the sorting itself to you.
+
 ### Fixed
 
 - **`Modal`, `Drawer` / Tab stays inside** — both set `aria-modal`, but Tab walked out into the page behind. Tab and Shift+Tab now wrap inside the open panel, and only the top dialog does this when two are open. A control that handles Tab itself, or a menu or listbox drawn over the dialog, keeps its own behaviour (#123).

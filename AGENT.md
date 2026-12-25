@@ -69,7 +69,7 @@ Each tool gets the guide in a file of its own by default, so its instruction fil
 | `GradientText` | Text with cyberpunk gradient effects. |
 | `SectionTitle` | Title with decorative gradient line. |
 | `Timeline` | Vertical event history or process-step display. Each `TimelineItem` takes an optional `time` (omitted: no time shown), a React-node `description` (code, links, notes), and a `status` of `success`/`error`/`warning`/`info` (default, glowing) or `neutral` (unlit, no glow). |
-| `Table` | Semantic `columns`/`data` table, generic over your row type (`TableColumn<Row>[]`, typed `render`/`onRowClick`). Neon header row, hover-glow rows, optional `variant="striped"` alternating tint. |
+| `Table` | Semantic `columns`/`data` table, generic over your row type (`TableColumn<Row>[]`, typed `render`/`onRowClick`). It doesn't sort or select: sort `data` yourself, set the column's `ariaSort`, and mark rows with `getRowProps` (`data-*`, `aria-current`, `className`). Neon header row, hover-glow rows, optional `variant="striped"` alternating tint. |
 | `Image` | Image with cyberpunk frame/effects and click-to-enlarge preview. With no source (`src=""`, or `src` left out via `ImageStandInProps`) it renders a built-in `gradient` or `scanline` stand-in (`fallbackStyle`). |
 | `Avatar` | Circular profile image with glitch-style initials fallback and an `online`/`offline`/`away` status dot. |
 <!-- cyberui-2045:manifest:end -->

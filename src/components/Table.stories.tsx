@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import Table from './Table';
 import type { TableColumn } from './Table';
@@ -90,7 +91,10 @@ const columns: TableColumn<Operative>[] = [
 | \`ariaLabel\` | \`string\` | ❌ | - | Accessible name when no \`caption\` is set |
 | \`emptyMessage\` | \`ReactNode\` | ❌ | \`'No data available.'\` | Shown in place of rows when \`data\` is empty |
 | \`onRowClick\` | \`(row, index) => void\` | ❌ | - | Makes rows keyboard-focusable and clickable |
+| \`getRowProps\` | \`(row, index) => TableRowProps\` | ❌ | - | Extra attributes for a row: \`data-*\`, \`aria-current\`, \`className\`, \`tabIndex\` |
 | \`className\` | \`string\` | ❌ | - | Additional CSS classes for the outer scroll container |
+
+**Sorting and selection:** \`Table\` doesn't sort or select rows itself. Sort \`data\`, put a button in the column's \`header\`, and set the column's \`ariaSort\`. Mark the selected row with \`getRowProps\`.
 
 **Keyboard:** when \`onRowClick\` is set, rows are focusable (\`Tab\`) and activate on \`Enter\`/\`Space\`.
 `,
@@ -185,6 +189,49 @@ export const EmptyWithAction: Story = {
     docs: {
       description: {
         story: '`emptyMessage` accepts any React node, so the empty state can offer the next step.',
+      },
+    },
+  },
+};
+
+const SortableSelectableTable = () => {
+  const [ascending, setAscending] = useState(true);
+  const [selected, setSelected] = useState<string | null>(null);
+  const rows = [...OPERATIVE_DATA].sort(
+    (a, b) => (ascending ? 1 : -1) * String(a.callsign).localeCompare(String(b.callsign))
+  );
+  return (
+    <Table
+      caption="Active Field Operatives"
+      columns={[
+        {
+          ...OPERATIVE_COLUMNS[0],
+          ariaSort: ascending ? 'ascending' : 'descending',
+          header: (
+            <button type="button" className="cursor-pointer" onClick={() => setAscending(!ascending)}>
+              Callsign <span aria-hidden="true">{ascending ? '▲' : '▼'}</span>
+            </button>
+          ),
+        },
+        ...OPERATIVE_COLUMNS.slice(1),
+      ]}
+      data={rows}
+      getRowId={(row) => String(row.callsign)}
+      onRowClick={(row) => setSelected(String(row.callsign))}
+      getRowProps={(row) => ({
+        'aria-current': row.callsign === selected || undefined,
+        className: row.callsign === selected ? 'bg-surface' : undefined,
+      })}
+    />
+  );
+};
+
+export const SortedAndSelected: Story = {
+  render: () => <SortableSelectableTable />,
+  parameters: {
+    docs: {
+      description: {
+        story: 'Sorting and selection live in your code. `ariaSort` and `getRowProps` tell screen readers which column is sorted and which operative is selected.',
       },
     },
   },
